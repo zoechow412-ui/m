@@ -1,10 +1,10 @@
 const $ = (s, root = document) => root.querySelector(s);
-import {castCoins} from './coin-casting.js?v=20261206-core-redo1';
-import {chartExplorer} from './chart-explorer.js?v=20261206-core-redo1';
-import {calculateBazi} from './bazi-engine.js';
-import {calculateZiwei} from './ziwei-engine.js';
+import {castCoins} from './coin-casting.js?v=20261206-reading3';
+import {chartExplorer} from './chart-explorer.js?v=20261206-reading3';
+import {calculateBazi} from './bazi-engine.js?v=20261206-reading3';
+import {calculateZiwei} from './ziwei-engine.js?v=20261206-reading3';
 export { state, renderMethods, setScreen, renderReading, hkLabel, nowHK, ziweiDeepStar };
-import './office.js?v=20261206-core-redo1';
+import './office.js?v=20261206-reading3';
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = value => String(trad(value ?? '')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = { screen:'intro', storyIndex:0, profileIndex:0, unknownTime:false, gender:'', topic:'工作', method:null, results:new Map(), terms:new Map(), palaceExplanations:new Map() };
@@ -37,7 +37,7 @@ const glossary={
   '動爻':'六爻中正在變動的位置，提示最需要處理的環節及事情目前處於哪個階段。',
   '變卦':'將動爻翻轉後的卦，表示行動後可能走向，不等於保證的終局。',
   '小六壬':'以農曆月、日、時辰在大安、留連、速喜、赤口、小吉、空亡六個位置推短課的方式。',
-  '落宮':'小六壬最後由時辰推到的六神位置，是今次問題的短期氣氛與節奏。',
+  '落宮':'某個符號在該套排盤中的實際位置。紫微指星曜所在的本命或運限宮位；小六壬指月日時計數後的最終六神，兩者不可混用。',
   '大安':'小六壬六神之一，偏向穩定、可守、事情按原定節奏推進；仍要用現實條件核對。',
   '留連':'小六壬六神之一，偏向延誤、反覆或未完；適合等資料，不宜急著把未定當成否定。',
   '速喜':'小六壬六神之一，偏向快速訊息或短期進展；快不等於長期穩定，要先做低風險行動。',
@@ -52,14 +52,32 @@ const glossary={
   '值符':'奇門九星系統的主導點，用來定位局勢核心及誰掌握主導權。',
   '值使':'奇門八門系統的主導點，用來看事情如何落地及應採取哪種行動方式。',
   '交叉核對':'綜合解讀比較不同方法是否指向同一問題；一致才算重複訊號，矛盾就要回到事實補核。',
-  '時間窗口':'把象意轉成可觀察的日期範圍；代表機會密度，不代表事件一定發生。'
+  '時間窗口':'必須有明確算法與時間層依據的觀察範圍。運限所在年月不等於事情必然發生；自行設定的檢查日期不是計算應期。',
+  '大限':'紫微按五行局起限、性別及陰陽年干定順逆的十年運限，以虛歲區間表示；與八字節氣起運的大運分開。',
+  '流月':'當月加入原盤的時間層。八字本版以節氣換月；紫微本版依 iztro 的運限月界及閏月規則，兩種月界不可互換。',
+  '虛歲':'此紫微排法以出生農曆年起一歲，農曆正月初一增一歲；不是公曆生日後才加歲。',
+  '格局':'八字月令、透干與全局配合的結構。本版先列月令候選及制化條件；候選名稱不代表成格、貴賤或事件結局。',
+  '用神':'不同命理系統用法不一。子平月令取用指立格核心；扶抑指強弱平衡取用；調候指寒暖燥濕所需。必須標明是哪一種，不用缺少的五行代替。',
+  '扶抑':'以季節、根氣、透干與制化分析日主承載，再討論扶助或抑洩；不能只靠五行數量或固定加權分數下結論。',
+  '真太陽時':'按出生地經度及均時差修正的太陽鐘面時間，與時區標準鐘不同。本版八字、紫微未作此校正，不能把這個詞內的太陽誤作星曜落宮。',
+  '調候':'處理季節寒暖燥濕的命理取用視角。查表中的某字只是起點，仍要確認原局存在、位置與作用，不能當成唯一喜用神。',
+  '建祿':'日主在月支臨官的條件；例如甲日寅月、庚日申月。建祿不是普通財官印食格，也不表示必然富貴。',
+  '陽刃':'本版只採五陽干月刃：甲卯、丙午、戊午、庚酉、壬子。陰干月劫不直接套作陽刃；仍需看制化。',
+  '月劫':'月令本氣對日主為劫財的條件；需另看財官食印的配合，不等於必定破財。',
+  '對宮':'紫微十二宮中與本宮相隔六個位置的宮位，是三方四正的一部分；對宮星曜不等於本宮實坐。',
+  '三合':'紫微指與本宮各相隔四個位置的兩宮。八字則指申子辰等三支組合，兩套術數不可混讀。',
+  '亮度':'紫微排盤表的廟、旺、得、利、平、不、陷等級，各星各位置不同；不是物理光度，也不是單獨吉凶。',
+  '化祿':'四化的祿，傳統取象為資源、順勢或關注增加；必須標出生年、大限或流年等時間層，並非保證進財。',
+  '化權':'四化的權，傳統取象為主導、執行、競爭或責任；不等於取得法定權力。',
+  '化科':'四化的科，傳統取象為名聲、表現、文書或協調；不是考試或升職保證。',
+  '化忌':'四化的忌，傳統取象為牽掛、阻滯及反覆處理；不是災禍判決，要連星曜、宮位和時間層分開讀。'
 };
 const termRole={
   '四柱':'把出生年、月、日、時分成四組，先確定排盤底座，再按日主與月令看五行互動。','日主':'將你本人放在盤中心，其他干支都要問「對日主係生、剋、洩、耗定同類」。','月令':'先定季節氣勢及旺衰底色，再校驗其他干支有冇根、有冇通關。','十神':'把同一組五行關係翻譯成資源、輸出、責任、同伴及財務等事件角色。','刑沖合害':'指出地支之間係靠近、拉扯、碰撞定暗耗；必須放返全盤先判輕重。','命宮':'定位紫微盤中「我點樣做選擇」嘅核心，不能代替官祿、財帛及對宮。','身宮':'補充你實際將時間與力氣投放喺邊，與命宮比較先有判讀價值。','十二宮':'將人生分成十二個生活場域，逐宮睇星曜，再用對宮及三方四正連結。','三方四正':'將一宮同三個會照位置放埋一齊，避免只見單一星曜就落結論。','四化':'追蹤資源、權責、名聲及卡點由邊個宮位流向另一個宮位。','Lagna':'用出生時間地點計出上升點，係印度占星將星體放入生活宮位嘅起點。','Bhava':'把行星功能落到工作、收入、關係、家庭等具體生活範圍。','Nakshatra':'用月亮所在月宿細分情緒模式及事件節奏，唔係另一個星座名稱。','Dasha':'將出生盤切成行星主導時段，用來排長期窗口，仍要對照實際事件。','Transit':'比較現時天空同出生盤嘅位置，補充近期較容易被觸發嘅主題。','本卦':'梅花／易經中代表目前局面嘅第一層結構，先問現況係點形成。','體用':'梅花用體代表主體、用代表外部或所問之事，再看五行生剋係支援定消耗。','互卦':'取本卦中段爻位，讀出表面結果底下嘅中途過程、內情及牽連。','動爻':'指出六爻中最先變化嘅位置，係目前最值得驗證嘅環節。','變卦':'把動爻翻轉後所得嘅方向，讀成行動後可能轉向，唔係保證結局。','小六壬':'以當刻農曆月、日、時辰順推六神，係短課，不用出生日期代替。','落宮':'小六壬最後停留嘅六神位置，集中描述今次問題嘅短期氣氛。','局數':'奇門按節氣、陰陽遁及時辰定出九宮框架，先確定局再讀門星神。','九宮':'將空間與事件分成九格，讓天盤、地盤、八門、九星、八神有落點。','八門':'把事情分成開展、休整、資源、阻力、隱藏、表現、停滯及驚動等入口。','九星':'描述策略傾向及處理方式，要與門、神及落宮一齊讀。','八神':'補充事情當刻嘅氣氛、助力、遮蔽或干擾，不能單獨判吉凶。','值符':'找出九星系統中局勢最有主導力嘅位置，反映核心權責。','值使':'找出八門系統中最直接嘅落地入口，反映下一步點做。','交叉核對':'比較不同術數係咪重複指向同一個問題層；相反結果本身亦係需要補證據嘅訊號。','時間窗口':'將象意轉為可以觀察及覆盤嘅日期範圍，唔係預告某日必然發生。'
 };
 const termDetail=(label,explanation)=>{const role=termRole[label];return `術語意思：${explanation}${role&&role!==explanation?'｜點樣讀：'+role:''}｜時間限制：術語本身不提供事件日期；只有命盤實際計出嘅運限／周期可以用作時間背景。`;};
 const registerGlossary=()=>Object.entries(glossary).forEach(([label,explanation])=>{if(!state.terms.has(label))state.terms.set(label,{label,explanation:termDetail(label,explanation)});});
-const linkGlossaryTerms=root=>{registerGlossary();const labels=Object.keys(glossary).sort((a,b)=>b.length-a.length),re=new RegExp(`(${labels.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})`,'g'),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(node=>{if(node.parentElement?.closest('.term-link,.palace-open,script,style'))return;const text=node.nodeValue;if(!re.test(text)){re.lastIndex=0;return;}re.lastIndex=0;const frag=document.createDocumentFragment();let last=0;for(const match of text.matchAll(re)){const i=match.index; if(i>last)frag.append(text.slice(last,i));const b=document.createElement('button');b.type='button';b.className='term-link';b.dataset.term=match[0];b.textContent=match[0];frag.append(b);last=i+match[0].length;}if(last<text.length)frag.append(text.slice(last));node.replaceWith(frag);});};
+const linkGlossaryTerms=root=>{registerGlossary();const keys=new Map(Object.keys(glossary).map(label=>[label,label]));for(const [key,value] of state.terms){if(value.label.length>=2&&value.label.length<=20&&(!keys.has(value.label)||key!==value.label))keys.set(value.label,key);}const labels=[...keys.keys()].sort((a,b)=>b.length-a.length),re=new RegExp(`(${labels.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')})`,'g'),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(node=>{if(node.parentElement?.closest('.term-link,.palace-open,script,style'))return;const text=node.nodeValue;if(!re.test(text)){re.lastIndex=0;return;}re.lastIndex=0;const frag=document.createDocumentFragment();let last=0;for(const match of text.matchAll(re)){const i=match.index;if(i>last)frag.append(text.slice(last,i));const b=document.createElement('button');b.type='button';b.className='term-link';b.dataset.term=keys.get(match[0]);b.textContent=match[0];frag.append(b);last=i+match[0].length;}if(last<text.length)frag.append(text.slice(last));node.replaceWith(frag);});};
 const nowHK = () => {
   const value = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Hong_Kong',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date());
   return value.replace(' ','T');
@@ -412,8 +430,19 @@ const renderReading=async (id,isCurrent=()=>true)=>{
     $('#readingContent').innerHTML=`<section class="reading-error"><h2>呢一門暫時未能完成排盤</h2><p>計算過程出現問題，未有用一段通用文字充數。請按「再讀另一門」重試，或重新輸入資料。</p></section>`;
   }
 };
-const bindTerms=()=>$$('.term-link').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.term,info=state.terms.get(key),body=info?.explanation||'呢個術語要連同所在宮位、卦位或時間層一齊看。';$('#termName').textContent=info?.label||b.textContent;$('#termBody').textContent=body;$('#termDrawer').classList.add('is-open');$('#termDrawer').setAttribute('aria-hidden','false');}));
-const bindPalaces=()=>$$('.palace-open').forEach(b=>b.addEventListener('click',()=>{const body=state.palaceExplanations.get(b.dataset.palace)||'此宮解釋未載入。';$('#termName').textContent=b.querySelector('b')?.textContent||'宮位解釋';$('#termBody').textContent=body;$('#termDrawer').classList.add('is-open');$('#termDrawer').setAttribute('aria-hidden','false');}));
+let openTermInfo=null;
+const termTrail=[];
+function openTerm(label,body,push=true){
+ const drawer=$('#termDrawer');
+ if(!drawer.classList.contains('is-open'))termTrail.length=0;
+ else if(push&&openTermInfo)termTrail.push(openTermInfo);
+ openTermInfo={label,body};$('#termName').textContent=label;$('#termBody').textContent=body;
+ linkGlossaryTerms($('#termBody'));bindTerms($('#termBody'));
+ let back=$('#termPrevious');if(!back){back=document.createElement('button');back.id='termPrevious';back.type='button';back.textContent='返回上一層解釋';back.addEventListener('click',()=>{const previous=termTrail.pop();if(previous)openTerm(previous.label,previous.body,false);});$('#termName').before(back);}
+ back.hidden=!termTrail.length;drawer.classList.add('is-open');drawer.setAttribute('aria-hidden','false');
+}
+const bindTerms=(root=document)=>$$('.term-link',root).forEach(b=>{if(b.dataset.bound)return;b.dataset.bound='1';b.addEventListener('click',()=>{const info=state.terms.get(b.dataset.term);openTerm(info?.label||b.textContent,info?.explanation||'此術語未載入獨立資料，不以通用文字填補。');});});
+const bindPalaces=()=>$$('.palace-open').forEach(b=>b.addEventListener('click',()=>{openTerm(b.querySelector('b')?.textContent||'宮位解釋',state.palaceExplanations.get(b.dataset.palace)||'此宮解釋未載入。');}));
 const closeTerm=()=>{$('#termDrawer').classList.remove('is-open');$('#termDrawer').setAttribute('aria-hidden','true');};
 
 const validProfile=idx=>{if(idx===0&&!$('#birthDate').value)return false;if(idx===1&&!$('#birthTime').value&&!state.unknownTime)return false;if(idx===2&&!$('#birthPlace').value)return false;if(idx===3&&!state.gender)return false;return true;};

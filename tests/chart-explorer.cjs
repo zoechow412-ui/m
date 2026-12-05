@@ -29,4 +29,14 @@ test('Ziwei term payload preserves chart position brightness and transformation'
  const core=fs.readFileSync('rebuild.js','utf8');assert.ok(!core.includes("$('#termBody').textContent=detail;"));
  assert.ok(!fs.readFileSync('dist/office.js','utf8').includes('ziweiDeepStar[t.label]||t.explanation'));
 });
+test('Every Ziwei palace has its own opposite and two trines, with transit layering',()=>{
+ records.length=0;
+ const ps=['命宮','兄弟','夫妻','子女','財帛','疾厄','遷移','僕役','官祿','田宅','福德','父母'].map((name,i)=>({name,stars:['測星'+i],starDetails:[],heavenlyStem:'甲',earthlyBranch:'子'}));
+ const r={palaces:ps,periods:{referenceDate:'2026-12-6',referenceTime:'12:00',nominalAge:37,scopes:[{key:'yearly',name:'流年',stem:'丙',branch:'午',natalPalace:'遷移',mutagens:[],palaces:ps.map((p,i)=>({name:ps[(i+6)%12].name,natalName:p.name,stars:[],mutagens:[]}))}]}};
+ chartExplorer('ziwei',r,{},ui);
+ const details=records.filter(x=>x.k?.startsWith('ziwei-palace-'));
+ assert.equal(details.length,12);assert.equal(new Set(details.map(x=>x.d)).size,12);
+ for(let i=0;i<12;i++){assert.ok(details[i].d.includes('對宮 '+ps[(i+6)%12].name.replace(/宮$/,'')+'宮'));assert.ok(details[i].d.includes('三合一 '+ps[(i+4)%12].name.replace(/宮$/,'')+'宮'));assert.ok(details[i].d.includes('三合二 '+ps[(i+8)%12].name.replace(/宮$/,'')+'宮'));assert.ok(details[i].d.includes('流年：此位置為'));}
+ assert.ok(records.some(x=>x.k==='ziwei-period-yearly'));
+});
 console.log(JSON.stringify({passed:checks}));

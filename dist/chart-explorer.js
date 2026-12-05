@@ -38,6 +38,29 @@ export function houseOf(lon,asc){return ((Math.floor(lon/30)-Math.floor(Number(a
 Object.assign(qimenDefs,{禽芮:'天禽寄天芮：本排法把中宮天禽寄入天芮系統顯示，需連同寄宮配置閱讀；不是漏了另一顆星。',勾陳:'勾陳象徵牽連、拖延及規則束縛；部分陰陽遁派別使用，應保留本局原名，不與白虎混作一個名稱。',朱雀:'朱雀象徵言語、文書及公開訊息；部分排法使用，應按原局名稱閱讀。'});
 for(const [stem,[element,meaning]] of Object.entries(stems))qimenDefs[stem]=`${stem}屬${element}，傳統取象為${meaning}。奇門中天盤干與地盤干的組合反映主客及生剋條件；不是直接套八字日主性格，也不能單干定吉凶。`;
 const norm=s=>String(s||'').replace(/宫/g,'宮').replace(/开/g,'開').replace(/门/g,'門').replace(/冲/g,'沖').replace(/阴/g,'陰').replace(/阳/g,'陽').replace(/辅/g,'輔').replace(/芮/g,'芮').replace(/惊/g,'驚').replace(/伤/g,'傷').replace(/兑/g,'兌').replace(/腾蛇/g,'螣蛇').replace(/勾陈/g,'勾陳');
+const palaceGuides={
+ 命:['本人取向與做事方式；與身宮合看實際投入的位置。','你自己想保留的選擇，與別人期望你扮演的角色，哪一項正在衝突？','先寫下由你決定的一件事，再列需要別人同意的部分。'],
+ 兄弟:['手足、同輩互助與平行競爭；不直接代表某人的品格。','與同輩的資源、時間或照顧責任有沒有講清楚？','將共同安排寫成誰負責、誰分擔、何時再核對。'],
+ 夫妻:['伴侶及一對一承諾；需連福德看相處感受、連遷移看外部條件。','你期待的關係安排與對方實際同意的承諾是否相同？','用一次對話確認聯絡、空間及承諾，按對方行為核對。'],
+ 子女:['子女相處、培育與延伸成果；不能由此診斷生育能力。','你對孩子或培育中的事情投入了甚麼，對方真正需要甚麼？','將控制結果改為一項可持續的支持或教學安排。'],
+ 財帛:['資源取得與運用的方式；要連官祿看來源、福德看取捨。','收入來源、支出承諾與可動用資源是否已分開？','核實一筆收入或支出的條款與實際金額，不靠吉星作投資決定。'],
+ 疾厄:['傳統勞耗與身心負擔象意；星曜不作疾病或壽命診斷。','目前最明顯的作息負擔及日常受影響的地方是甚麼？','記錄不適、持續時間與活動影響，交醫護評估具體症狀。'],
+ 遷移:['外出、轉換環境與對外互動；與命宮對照內外角色。','換環境後實際增加了哪些支援、成本或限制？','在承諾搬遷、出差或轉換前，先核實一項外部條件。'],
+ 僕役:['朋友、同事、合作網絡；不以煞星判別人背叛。','合作對象的責任、權限及交付是否已說清楚？','先確認一個合作人的交付與界線，再擴大合作。'],
+ 官祿:['工作職能、公共責任及做事角色；不單憑此宮指定職業。','目前負責的成果與真正擁有的權限是否一致？','將成果、權限、資源及評核方式列給相關人確認。'],
+ 田宅:['居住安排、家庭基礎與長期資源維持；不代表一定置業。','居住或家庭資源中，誰使用、誰負擔、誰有決定權？','核實一項房屋、家用或共同資源安排，保留書面紀錄。'],
+ 福德:['內在感受、休息及精神需要；與財帛對照資源換取甚麼。','你花時間或金錢的事，是否真能回復精神？','保留一段可持續的休息，記錄實際感受而非追求理想生活。'],
+ 父母:['長輩、權威、制度及支持關係；不是判父母好壞。','來自長輩或制度的要求，哪些是義務、哪些可以協商？','向相關人確認一項期待，將承擔範圍與可提供支援分開。']
+};
+function ziweiPalaceDetail(r,palace,topic,starDetail){
+ const ps=r.palaces||[],i=ps.indexOf(palace),name=norm(palace.name).replace(/宮$/,''),guide=palaceGuides[name]||palaceGuides.僕役;
+ const positions=[['對宮',6],['三合一',4],['三合二',8]].map(([label,offset])=>({label,palace:ps[(i+offset)%12]})).filter(x=>x.palace);
+ const format=p=>`${String(p.name).replace(/宮$/,'')}宮：${p.stars?.join('、')||'主輔星未配置'}`;
+ const stars=(palace.starDetails||[]).map(s=>`${s.name}｜${s.brightness?'亮度'+s.brightness:'未設亮度'}${s.mutagen?'；生年化'+s.mutagen:''}：${starDetail?.(s.name)||'本星尚未有獨立釋義'}`);
+ const natal=(r.mutagens||[]).filter(x=>x.palace===palace.name).map(x=>x.star+'化'+x.mutagen);
+const periods=(r.periods?.scopes||[]).map(scope=>{const entry=scope.palaces[i];return `${scope.name}：此位置為${String(entry.name).replace(/宮$/,'')}宮；${entry.mutagens.map(x=>x.star+'化'+x.mutagen).join('、')||'本層四化未落此位置'}${entry.stars.length?'；流曜'+entry.stars.join('、'):''}`;});
+ return `${name}宮｜${guide[0]}\n\n本命實際資料：${palace.heavenlyStem||''}${palace.earthlyBranch||''}；${palace.isBodyPalace?'身宮在此；':''}${palace.stars?.join('、')||'空宮，須參照對宮與三合'}。\n\n${stars.length?stars.join('\n\n'):(palace.stars||[]).map(s=>s+'：'+(starDetail?.(s)||'未提供獨立釋義')).join('\n\n')}\n\n會照：${positions.map(x=>x.label+' '+format(x.palace)).join('；')}。會照是不同位置的配合，不能把對宮星當作本宮實坐。\n\n本宮生年四化：${natal.join('、')||'未有生年四化星落入'}。\n\n${periods.length?'香港 '+r.periods.referenceDate+' '+r.periods.referenceTime+' 的運限疊宮：\n'+periods.join('\n'):'此參考日未有可用運限'}\n\n你問「${topic}」時的核對重點：${guide[1]}\n實際行動：${guide[2]}\n\n本命、運限及現實回應要分層；四化及流曜不構成某日必有事件的證據。`;
+}
 export function chartExplorer(id,r,p,ui){
  const qimenText=value=>norm(value).split(/\s+/).filter(Boolean).map(x=>qimenDefs[x]||`尚未提供「${x}」獨立細斷，保留原符號，不用通用吉凶填補。`).join('\n\n');
  const {term,section,esc,topic,legacy,starDetail}=ui;
@@ -74,16 +97,24 @@ export function chartExplorer(id,r,p,ui){
   return block('奇門遁甲｜香港即時排局',`香港陽曆 ${esc(r.solarDate)} ${esc(r.solarTime)}；${esc(c.info?.jieqi)} · ${esc(c.info?.ju)}。值符 ${esc(c.info?.fu)}；值使 ${esc(c.info?.shi)}。`)+section('九宮｜逐格查看門、星、神',`<div class="palace-grid">${rows}</div>`)+block('點樣用喺現實問題',`你問「${esc(topic)}」。本版可核對排局與符號，未實作完整用神、格局及應期判斷，唔會用固定七日或二十一日扮計到日期。${note}`);
  }
  if(id==='bazi'){
+  const a=r.analysis,f=r.flow;
+  const structure=a?block('月令取用與格局',`${t(a.structure.name,a.structure.basis+'\n\n'+a.structure.use+'\n\n判定範圍：'+a.structure.certainty,'bazi-structure')}：${esc(a.structure.basis)}<br>${esc(a.structure.use)}<br>透干：${a.exposed.map(x=>t(x.stem+' · '+x.god,`月令${a.month}藏${x.stem}，對日主${a.day}為${x.god}。${x.pillars.length?'透於'+x.pillars.join('、'):'未透於年、月、時干'}；日干自身不算月令透干。`)).join('、')}`)+block('扶助與制化證據',`印比根氣：${esc(a.support.map(x=>x.pillar+x.branch+'藏'+x.stem+'（'+x.god+'，'+x.qi+'）').join('；')||'本版未見印比藏干')}。這是位置清單，不是旺衰分數。<br>${a.patterns.length?a.patterns.map(x=>t(x.name,`${x.evidence.map(v=>v.pillar+v.stem+'為'+v.god).join('；')}。\n\n${x.condition}`)).join('<br>'):'年、月、時干未同時出現本版列出的制化配對；不因此斷全盤無格局。'}`):'';
+  const flowing=f?block('當前流年與流月',`以香港 ${esc(f.referenceDate)} 計算；八字流年按立春、流月按節氣。<br>${t('流年 '+f.year,`流年${f.year}，天干對日主${r.dayGan}為${f.yearGod}。本命互動：${f.yearRelations.map(x=>x.pillars.join('／')+' '+x.branches+x.type).join('；')||'未見本版所列地支關係'}。\n\n這是加入原局的時間層，並非直接斷吉凶。`)}：${esc(f.yearGod)}。<br>${t('流月 '+f.month,`流月${f.month}，天干對日主${r.dayGan}為${f.monthGod}。本命互動：${f.monthRelations.map(x=>x.pillars.join('／')+' '+x.branches+x.type).join('；')||'未見本版所列地支關係'}。\n\n節氣交接時換月，不以公曆每月一日換月。`)}：${esc(f.monthGod)}。`):'';
   const rows=r.rows.map(([title,gz])=>{const gan=gz[0],zhi=gz[1],god=tenGod(r.dayGan,gan);return `<article class="palace-card"><h4>${esc(title)} ${t(gz,`${title}：天干${gan}（${stems[gan]?.join('，')}），地支${zhi}，藏干${branches[zhi]}。天干表示表層分類，藏干補充地支內部組成；不是某一字決定一生。`)}</h4><p>天干 ${t(gan,`${gan}屬${stems[gan]?.join('，')}。此為傳統象徵，不是單字性格判斷。`)}／地支 ${t(zhi,`${zhi}藏${branches[zhi]}。本盤${title}地支，要配合月令與其他支的刑沖合害；藏干不等於已經發生的事件。`)}</p><p>${title==='日柱'?t('日主','日柱天干代表八字關係計算的中心，不是全盤旺衰結論。'):t(god,godNotes[god])}</p><p>藏干：${[...(branches[zhi]||'')].map(x=>t(x+' · '+tenGod(r.dayGan,x),`${x}：${stems[x].join('，')}。相對日主${r.dayGan}為${tenGod(r.dayGan,x)}：${godNotes[tenGod(r.dayGan,x)]}`)).join(' ')}</p></article>`;}).join('');
-  return block('八字｜四柱與十神逐字查看',`${esc(r.evidence)}。日主 ${esc(r.dayGan)}${esc(r.dayElement)}。`)+section('四柱｜點干支、藏干與十神',`<div class="palace-grid">${rows}</div>`)+block('五行與旺衰限制',`權重：${esc(Object.entries(r.counts).map(([k,v])=>k+v).join('、'))}。本機權重只是出現量提示，不能代替月令得令、通根、透干、制化及格局判定；不把「最多」直接當喜用神。`)+block('本盤地支互動',`${esc(r.relations.join('、')||'所列組合未見')}。合不保證成化，沖不保證分離；先指出涉及哪兩柱，再用生活變動核對。`)+block('計出嘅大運',`${esc(r.luck)}。起運採套件排法，未做完整用神及流月應期推斷，不編造近期日期。`)+block('貼地核對',`你問「${esc(topic)}」：資源可看印、同伴可看比劫、輸出可看食傷、財務可看財、規則可看官殺。點本盤實際十神讀各自意思；呢啲係關係分類，唔係事實結論。${note}`);
+  return block('八字｜四柱與十神逐字查看',`${esc(r.evidence)}。日主 ${esc(r.dayGan)}${esc(r.dayElement)}。`)+section('四柱｜點干支、藏干與十神',`<div class="palace-grid">${rows}</div>`)+structure+block('五行與旺衰讀法','不以固定加權分數指定喜用神。先分月令、通根、透干、制化；月令用神、扶抑喜忌與調候不能混作同一個答案。')+block('本盤地支互動',`${esc(r.relations.join('、')||'所列組合未見')}。合不保證成化，沖不保證分離；先指出涉及哪兩柱，再用生活變動核對。`)+block('計出嘅大運',`${esc(r.luck)}。交運前後按實際區間切換；不將大運干支直接當吉凶。`)+flowing+block('貼地核對',`你問「${esc(topic)}」：先點本盤實際出現的十神、格局線索與時間層，分清證據和傳統象意。${note}`);
  }
  if(id==='ziwei'){
   const palaceMeaning={命宮:'本人面對事情的方式與定位',兄弟:'同輩、手足及平行協作',夫妻:'一對一關係與承諾',子女:'子女互動、培育與創作',財帛:'資源取得、運用與承擔',疾厄:'傳統身心勞耗象意，不作醫療診斷',遷移:'外出、外部環境與對外互動',僕役:'朋友、團隊與合作網絡',交友:'朋友、團隊與合作網絡',官祿:'工作、職責與對外角色',田宅:'居住、家庭基礎與資源維持',福德:'內在感受、休息與精神需要',父母:'長輩、制度及支持關係'};
   palaceMeaning.命=palaceMeaning.命宮;
   const ps=r.palaces||[],canonical=x=>norm(x).replace(/宮$/,'');
-  const palaceCards=ps.map((palace,i)=>{const name=canonical(palace.name),stars=palace.stars||[],meaning=palaceMeaning[name]||'本盤所列生活領域';const detail=`${name}宮：${meaning}。\n\n本盤星曜：${stars.join('、')||'空宮；不等於沒有事情，要參照對宮及會照'}。\n\n${stars.map(s=>s+'：'+(starDetail?.(s)||'尚未載入此星獨立資料，不以通用解釋填補。')).join('\n\n')}\n\n盤面作用：宮位定領域，星曜描述傳統象意；需再核對對宮、三合與四化。\n\n實際核對：你問${topic}，先列出與「${meaning}」相關的實際人物、安排及待確認條件。\n\n時間：本命配置不等於事件日期；未排大限流年流月時，不推指定日期。`;return `<article class="palace-card"><h4>${t(name+'宮',detail,'ziwei-palace-'+i)}</h4><p>${esc(meaning)}</p><div>${stars.map((s,j)=>t(s,starDetail?.(s)||'尚未載入此星獨立資料，不以通用解釋填補。','ziwei-star-'+i+'-'+j)).join(' ')||'空宮'}</div></article>`;}).join('');
+  const palaceCards=ps.map((palace,i)=>{const name=canonical(palace.name),stars=palace.stars||[],meaning=palaceMeaning[name]||'本盤所列生活領域';const detail=ziweiPalaceDetail(r,palace,topic,starDetail);return `<article class="palace-card"><h4>${t(name+'宮',detail,'ziwei-palace-'+i)}</h4><p>${esc(meaning)}</p><div>${stars.map((s,j)=>t(s,starDetail?.(s)||'尚未載入此星獨立資料，不以通用解釋填補。','ziwei-star-'+i+'-'+j)).join(' ')||'空宮'}</div></article>`;}).join('');
   const axes=['命宮','財帛','官祿','遷移'].map(name=>{const palace=ps.find(x=>canonical(x.name)===canonical(name));return `${esc(name)}：${esc(palace?.stars?.join('、')||'空宮，需借對宮及會照')}`;}).join('<br>');
-  return block('紫微｜本盤十二宮','以下只列實際排盤資料。每宮與每粒星可獨立打開；本命配置不是已發生事實。')+section('十二宮｜逐宮與逐星詳解',`<div class="palace-grid">${palaceCards}</div>`)+block(t('三方四正','以命宮為本宮，財帛與官祿為三合，遷移為對宮。夫妻宮不是命宮三方四正；感情問題須另外參照夫妻與福德。'),axes)+block('運限與解讀範圍','本版此報告未排完整大限、流年及流月，不用本命十二宮編造應期，也不把四化概念當成已計算的四化飛宮。');
+  const periods=r.periods?block('即時運限',`香港 ${esc(r.periods.referenceDate)} ${esc(r.periods.referenceTime)}；${esc(r.periods.lunarDate)}；虛歲 ${esc(r.periods.nominalAge)}。本命與運盤分開標示。`)+(r.periods.scopes||[]).map(scope=>{
+   const changes=scope.mutagens.map(x=>t(`${x.star}化${x.mutagen}`,`${scope.name}天干${scope.stem}引發${x.star}化${x.mutagen}，實際落在本命${String(x.palace).replace(/宮$/,'')}宮。${{祿:'取象為資源、順勢與關注的增加，並非保證進財。',權:'取象為主導、執行或責任增加，不等於取得正式權力。',科:'取象為名聲、表現、文書或協調，不等於考試必勝。',忌:'取象為牽掛、阻滯或反覆處理，並非必然災禍。'}[x.mutagen]}\n\n此為${scope.name}層，不能當生年四化；需連原局及相關宮位一起閱讀。`,`${scope.key}-${x.star}-${x.mutagen}`)+' → 本命'+esc(String(x.palace).replace(/宮$/,''))+'宮').join('<br>');
+   const detail=scope.palaces.map(entry=>`${String(entry.name).replace(/宮$/,'')}宮 → 本命${String(entry.natalName).replace(/宮$/,'')}宮；流曜${entry.stars.join('、')||'未配置'}；${entry.mutagens.map(x=>x.star+'化'+x.mutagen).join('、')||'無本層四化落入'}`).join('\n');
+   return block(t(scope.name+' · '+scope.stem+scope.branch,`${scope.name}命宮在本命${String(scope.natalPalace).replace(/宮$/,'')}宮。${scope.ageRange?'大限虛歲範圍 '+scope.ageRange.join('–')+'。':''}\n\n十二宮疊宮：\n${detail}`,`ziwei-period-${scope.key}`),`命宮疊本命${esc(String(scope.natalPalace).replace(/宮$/,''))}宮${scope.ageRange?'；虛歲 '+esc(scope.ageRange.join('–')):''}。<br>${changes}`);
+  }).join(''):block('運限狀態','參考日在出生前或未有運限結果，不顯示錯誤當前運。');
+  return block('紫微｜本盤十二宮','每宮詳解分開列本宮實坐星、對宮、兩個三合宮及當前運限；星曜可以逐粒打開。')+section('十二宮｜逐宮與逐星詳解',`<div class="palace-grid">${palaceCards}</div>`)+block(t('三方四正','以命宮為本宮，財帛與官祿為三合，遷移為對宮。每個其他宮位也按本宮、對宮及兩個三合宮讀；點各宮可看自己的會照。'),axes)+periods+block('時間讀法','運限採此頁明示的年界、月界與虛歲口徑。先看大限背景，再看流年、流月疊宮；本頁不把流月四化包裝成某天必然發生的事件。');
  }
  if(id==='cross'){
   const methods=[['八字','bazi'],['紫微','ziwei'],['印度占星','indian'],['梅花','meihua'],['掐指一算','liuren'],['易經','iching'],['奇門遁甲','qimen']];return block('綜合解讀｜七門分開核對','不是將不同術數拼成同一個答案。出生盤與當刻問事盤採不同時間，不能互相充當證據。')+methods.map(([name,key])=>section(name,chartExplorer(key,r[key]||{error:'未完成'},p,{...ui,legacy:'<p>本層未完成，沒有推論。</p>'}))).join('')+block('一致與分歧','目前未實作可核驗的跨術數一致性推論，以上分別展示各自依據。不要把相似文字當成兩個模型獨立證實同一事件。');
