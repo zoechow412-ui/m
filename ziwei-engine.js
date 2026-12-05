@@ -1,4 +1,4 @@
-import {validateBirth} from './bazi-engine.js?v=20261206-reading3';
+import {validateBirth} from './bazi-engine.js?v=20261206-reading4';
 export function calculateZiwei(p,lib,{now=new Date()}={}){
  validateBirth(p);
  if(p.gender==='other')throw Error('此排法需要男／女順逆選項，不會代填');

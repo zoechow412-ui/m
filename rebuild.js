@@ -1,10 +1,10 @@
 const $ = (s, root = document) => root.querySelector(s);
-import {castCoins} from './coin-casting.js?v=20261206-reading3';
-import {chartExplorer} from './chart-explorer.js?v=20261206-reading3';
-import {calculateBazi} from './bazi-engine.js?v=20261206-reading3';
-import {calculateZiwei} from './ziwei-engine.js?v=20261206-reading3';
+import {castCoins} from './coin-casting.js?v=20261206-reading4';
+import {chartExplorer} from './chart-explorer.js?v=20261206-reading4';
+import {calculateBazi} from './bazi-engine.js?v=20261206-reading4';
+import {calculateZiwei} from './ziwei-engine.js?v=20261206-reading4';
 export { state, renderMethods, setScreen, renderReading, hkLabel, nowHK, ziweiDeepStar };
-import './office.js?v=20261206-reading3';
+import './office.js?v=20261206-reading4';
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = value => String(trad(value ?? '')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = { screen:'intro', storyIndex:0, profileIndex:0, unknownTime:false, gender:'', topic:'工作', method:null, results:new Map(), terms:new Map(), palaceExplanations:new Map() };
