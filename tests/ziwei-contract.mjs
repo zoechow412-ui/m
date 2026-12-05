@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {calculateZiwei} from '../ziwei-engine.js';
+const c={};c.window=c;c.self=c;vm.createContext(c);vm.runInContext(fs.readFileSync('public/iztro.min.js','utf8'),c);
+const p={year:1990,month:5,day:15,hour:12,minute:0,gender:'female'};
+const r=calculateZiwei(p,c.iztro);
+assert.equal(r.palaces.length,12);assert.ok(r.body);
+assert.ok(r.palaces.flatMap(p=>p.starDetails).some(s=>s.brightness));
+assert.equal(r.mutagens.length,4);
+assert.equal(new Set(r.mutagens.map(x=>x.mutagen)).size,4);
+assert.equal(calculateZiwei({...p,hour:23},c.iztro).conventions.timeIndex,12);
+assert.throws(()=>calculateZiwei({...p,gender:''},c.iztro));
+assert.throws(()=>calculateZiwei({...p,month:2,day:30},c.iztro));
+console.log('PASS Ziwei data contract: 12 palaces, body, brightness, 4 natal transformations, late-Zi index, invalid inputs');

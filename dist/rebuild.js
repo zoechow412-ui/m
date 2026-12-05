@@ -1,8 +1,10 @@
 const $ = (s, root = document) => root.querySelector(s);
-import {castCoins} from './coin-casting.js?v=20261116-motion2';
-import {chartExplorer} from './chart-explorer.js?v=20261116-motion2';
+import {castCoins} from './coin-casting.js?v=20261206-core-redo1';
+import {chartExplorer} from './chart-explorer.js?v=20261206-core-redo1';
+import {calculateBazi} from './bazi-engine.js';
+import {calculateZiwei} from './ziwei-engine.js';
 export { state, renderMethods, setScreen, renderReading, hkLabel, nowHK, ziweiDeepStar };
-import './office.js?v=20261116-motion2';
+import './office.js?v=20261206-core-redo1';
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = value => String(trad(value ?? '')).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = { screen:'intro', storyIndex:0, profileIndex:0, unknownTime:false, gender:'', topic:'工作', method:null, results:new Map(), terms:new Map(), palaceExplanations:new Map() };
@@ -107,17 +109,7 @@ const tenGod = (day, other) => {
 const baziCalc = p => {
   if(!window.Solar) return {error:'八字計算套件未載入，沒有用文字冒充結果。'};
   try {
-    const ec=window.Solar.fromYmdHms(p.year,p.month,p.day,p.hour,p.minute,0).getLunar().getEightChar();
-    const rows=[['年柱',ec.getYear(),ec.getYearNaYin()],['月柱',ec.getMonth(),ec.getMonthNaYin()],['日柱',ec.getDay(),ec.getDayNaYin()],['時柱',ec.getTime(),ec.getTimeNaYin()]];
-    const dayGan=ec.getDayGan(), dayBranch=ec.getDay().slice(1), visible=rows.flatMap(r=>[r[1][0],r[1][1]]), counts={木:0,火:0,土:0,金:0,水:0};
-    visible.forEach((x,i)=>{const e=i%2===0?stemElement[x]:branchElement[x];if(e)counts[e]+=i%2===0?2:1;});
-    [...rows.map(r=>r[1][1])].flatMap(b=>[...(hiddenStems[b]||'')]).forEach(x=>{if(stemElement[x])counts[stemElement[x]]+=.5;});
-    const strength='未完成月令、通根及制化核對，暫不定旺衰';
-    const relations=[]; const has=(a,b)=>visible.includes(a)||visible.includes(b);
-    [['子','午','沖'],['卯','酉','沖'],['寅','亥','合'],['巳','申','合'],['辰','酉','合'],['午','未','合']].forEach(([a,b,n])=>{if([dayBranch,...rows.map(r=>r[1][1])].includes(a)&&[dayBranch,...rows.map(r=>r[1][1])].includes(b))relations.push(`${a}${b}${n}`);});
-    let luck=p.gender==='other'?'未提供順逆排法，今次不計大運':'大運資料要按起運歲數另行核對';
-    try { if(p.gender==='other')throw Error('未提供順逆排法');const yun=ec.getYun(p.gender==='male'?1:0,2), ds=yun.getDaYun(10)||[], current=ds.find(x=>new Date().getFullYear()>=x.getStartYear()&&new Date().getFullYear()<=x.getEndYear()); if(current) luck=`${current.getGanZhi()} · ${current.getStartYear()}–${current.getEndYear()}（約 ${current.getStartAge()}–${current.getEndAge()} 歲）`; } catch(_){}
-    return {rows,dayGan,dayBranch,dayElement:stemElement[dayGan],counts,strength,relations,luck,terms:['四柱','日主','月令','十神','藏干','旺衰','刑沖合害','大運','流年'],evidence:`年柱 ${rows[0][1]}／月柱 ${rows[1][1]}／日柱 ${rows[2][1]}／時柱 ${rows[3][1]}`};
+    return calculateBazi(p,{Solar:window.Solar});
   } catch(e) { return {error:`八字排盤失敗：${e.message}`}; }
 };
 
@@ -182,7 +174,7 @@ const liurenCalc=p=>{
 const ziweiCalc=p=>{
   if(p.gender==='other') return {error:'你選擇不透露性別；此派紫微排限需要男／女順逆排法，系統不會替你猜。'};
   const lib=window.iztro; if(!lib?.astro?.bySolar) return {error:'紫微排盤套件未載入，沒有顯示假星曜。'};
-  try {const gender=p.gender==='male'?'男':'女',timeIndex=p.hour===23?12:Math.floor((p.hour+1)/2),chart=lib.astro.bySolar(`${p.year}-${String(p.month).padStart(2,'0')}-${String(p.day).padStart(2,'0')}`,timeIndex,gender,true,'zh-TW'),palaces=(chart.palaces||[]).slice(0,12).map(x=>({name:x.name||'宮位',stars:[...(x.majorStars||[]),...(x.minorStars||[]),...(x.adjectiveStars||[])].map(s=>s.name||s).filter(Boolean)})); const ming=palaces.find(x=>x.name.includes('命'))||palaces[0], guan=palaces.find(x=>x.name.includes('官祿')||x.name.includes('官禄')), cai=palaces.find(x=>x.name.includes('財帛')||x.name.includes('财帛')), couple=palaces.find(x=>x.name.includes('夫妻'));return {palaces,ming,guan,cai,couple,yearStem:window.Solar.fromYmdHms(p.year,p.month,p.day,p.hour,p.minute,0).getLunar().getYearGan(),chart};} catch(e){return {error:`紫微排盤失敗：${e.message}`};}
+  try {return calculateZiwei(p,lib);} catch(e){return {error:`紫微排盤失敗：${e.message}`};}
 };
 
 const ziweiPalaceMeaning={命宮:'本人性格、選擇方式及人生主軸',兄弟宮:'同輩、手足、合作及資源分配',夫妻宮:'親密關係、伴侶互動及承諾模式',子女宮:'創作、作品、下屬及你養成的事物',財帛宮:'收入模式、理財方式及資源安全感',疾厄宮:'身心壓力、生活習慣及需要保養的位置',遷移宮:'外出、環境變動、客戶及外界給你的回應',僕役宮:'朋友、同事、團隊及你如何用人',官祿宮:'工作方向、責任、名聲及職業角色',田宅宮:'居住、家庭根基、資產及安全感',福德宮:'內在休息、慾望、精神狀態及享受方式',父母宮:'長輩、制度、上司、文書及保護資源'};
@@ -509,4 +501,4 @@ const ziweiDeepStar={
   '破碎':'主拆散、細節破口及安排不完整。逐項補漏洞，避免只修表面。',
   '天使':'主制度要求、照顧責任及需要被提醒的地方。把責任寫清楚，避免由一個人默默承擔。'
 };
-document.addEventListener('click',e=>{const b=e.target.closest('.term-link');if(!b||state.method!=='ziwei')return;const detail=ziweiDeepStar[b.textContent.trim()];if(detail)setTimeout(()=>{$('#termBody').textContent=detail;},0);});
+// Preserve the chart-specific term payload; do not overwrite it with a star dictionary.

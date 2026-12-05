@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{execFileSync}=require('node:child_process');
 (async()=>{
  const {castCoins}=await import('../coin-casting.js');
- const c={Date,Intl,console,castCoins};c.window=c;c.self=c;vm.createContext(c);
+ const {calculateBazi}=await import('../bazi-engine.js');const {calculateZiwei}=await import('../ziwei-engine.js');
+ const c={Date,Intl,console,castCoins,calculateBazi,calculateZiwei};c.window=c;c.self=c;vm.createContext(c);
  for(const f of ['public/lunar.js','public/iztro.min.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
  const src=fs.readFileSync('rebuild.js','utf8'),run=s=>vm.runInContext(s,c);
  run(src.slice(src.indexOf('const stemElement='),src.indexOf('const signs=')));

@@ -22,4 +22,11 @@ global.self=global;const iztro=require('../public/iztro.min.js');const source=fs
 test('Hexagram methods expose three distinct calculated diagrams',()=>{records.length=0;const r={upper:1,lower:8,moving:2,main:'天地否',mutual:'風山漸',changed:'天水訟',mainText:{judgement:'甲',explain:'第一'},mutualText:{judgement:'乙',explain:'第二'},changedText:{judgement:'丙',explain:'第三'},basis:'香港即刻'};chartExplorer('meihua',r,{},ui);for(const l of ['本卦 · 天地否','互卦 · 風山漸','變卦 · 天水訟'])assert.ok(records.some(x=>x.l===l));});
 test('Liuren keeps one final outcome and interactive month/day/hour trace',()=>{records.length=0;chartExplorer('liuren',{god:'留連',month:9,day:16,hour:3,positions:[2,5,1],names:['大安','留連','速喜','赤口','小吉','空亡']},{},ui);assert.ok(records.some(x=>x.l==='留連'));assert.ok(records.some(x=>x.l==='月上落點 · 速喜'));assert.ok(records.some(x=>x.l==='最終落宮 · 留連'));});
 test('240 Ziwei charts: all actual natal stars have their own description',()=>{const names=new Set();for(let year=1980;year<2000;year++)for(let h=0;h<12;h++){const c=iztro.astro.bySolar(`${year}-4-12`,h,'女',true,'zh-TW');assert.equal(c.palaces.length,12);for(const p of c.palaces)for(const s of [...p.majorStars,...p.minorStars,...p.adjectiveStars]){assert.ok(starDefs[s.name],s.name);names.add(s.name);}}assert.equal(names.size,66);assert.equal(new Set([...names].map(n=>starDefs[n])).size,66);});
+test('Ziwei term payload preserves chart position brightness and transformation',()=>{
+ records.length=0;
+ chartExplorer('ziwei',{palaces:[{name:'財帛',stars:['太陰'],starDetails:[{name:'太陰',brightness:'廟',mutagen:'科'}]}],mutagens:[{palace:'財帛',star:'太陰',mutagen:'科'}]}, {},{...ui,starDetail:()=> '一般星性'});
+ const actual=records.find(x=>x.l==='太陰');assert.ok(actual.d.includes('財帛宮'));assert.ok(actual.d.includes('亮度廟'));assert.ok(actual.d.includes('四化科'));
+ const core=fs.readFileSync('rebuild.js','utf8');assert.ok(!core.includes("$('#termBody').textContent=detail;"));
+ assert.ok(!fs.readFileSync('dist/office.js','utf8').includes('ziweiDeepStar[t.label]||t.explanation'));
+});
 console.log(JSON.stringify({passed:checks}));
